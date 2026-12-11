@@ -73,6 +73,8 @@
   /* -------------------------- Movimiento ------------------------- */
   --ease-lh: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-lh-entrada: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Movimiento de ida y vuelta sobre la pantalla (indicador de scroll). */
+  --ease-lh-vaiven: cubic-bezier(0.77, 0, 0.175, 1);
   --duracion-rapida: 180ms;
   --duracion-media: 420ms;
   --duracion-lenta: 820ms;
@@ -109,6 +111,13 @@
     scroll-behavior: smooth;
     /* Compensa la cabecera fija al saltar a un ancla. */
     scroll-padding-top: 5.5rem;
+  }
+
+  /* Con Lenis activo (components/motion/ScrollSuave.tsx) el suavizado lo
+     hace él: si el CSS también suavizara, cada fotograma que Lenis fija se
+     animaría de nuevo y el scroll iría a tirones. */
+  html.lenis {
+    scroll-behavior: auto;
   }
 
   body {
@@ -285,11 +294,13 @@
 @keyframes aparecer {
   from {
     opacity: 0;
-    transform: translate3d(0, 60px, 0) scale(0.95);
+    transform: translate3d(0, 24px, 0) scale(0.97);
+    filter: blur(14px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 
@@ -324,33 +335,85 @@ html.js [data-entrada] {
  * (`html.js`). Sin JS, todo el contenido es visible desde el inicio.
  * ==================================================================== */
 
-html.js [data-revelar] {
+/*
+ * Dos lenguajes, según lo que se revela:
+ *
+ *  · TEXTO y tarjetas (`desde="abajo"`, el valor por defecto): cada hijo
+ *    directo del bloque entra por separado, 90 ms después del anterior
+ *    (antetítulo → titular → párrafo → botones), con un recorrido corto y
+ *    un desenfoque que se aclara. Suave y legible, sin «saltos».
+ *
+ *  · IMÁGENES (`izquierda`, `derecha`, `escala`): un recorte se abre
+ *    sobre la foto mientras esta se asienta desde un ligero zoom. El
+ *    recorte termina con margen negativo para no cortar la sombra.
+ *
+ * Todo usa la curva de salida fuerte de la casa: arranca con decisión y
+ * frena larguísimo, que es lo que da la sensación de suavidad.
+ */
+
+/* ---------------------------- Texto ---------------------------------- */
+
+html.js [data-revelar][data-desde="abajo"] > * {
   transition:
-    opacity 900ms var(--ease-lh-entrada) var(--revelar-retardo, 0s),
-    transform 1050ms var(--ease-lh-entrada) var(--revelar-retardo, 0s);
+    opacity 900ms var(--ease-lh-entrada) var(--retardo-hijo),
+    transform 1100ms var(--ease-lh-entrada) var(--retardo-hijo),
+    filter 800ms var(--ease-lh-entrada) var(--retardo-hijo);
+  --retardo-hijo: calc(var(--revelar-retardo, 0s) + var(--n, 0) * 90ms);
 }
+html.js [data-revelar][data-desde="abajo"] > :nth-child(2) { --n: 1; }
+html.js [data-revelar][data-desde="abajo"] > :nth-child(3) { --n: 2; }
+html.js [data-revelar][data-desde="abajo"] > :nth-child(4) { --n: 3; }
+html.js [data-revelar][data-desde="abajo"] > :nth-child(5) { --n: 4; }
+html.js [data-revelar][data-desde="abajo"] > :nth-child(n + 6) { --n: 5; }
 
-html.js [data-revelar="pendiente"] {
+html.js [data-revelar="pendiente"][data-desde="abajo"] > * {
   opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  filter: blur(8px);
 }
-
-/* Recorrido largo y con un punto de escala en todas las variantes (no solo
-   en «escala»): que el movimiento se note de verdad al entrar en pantalla,
-   no solo la opacidad. */
-html.js [data-revelar="pendiente"][data-desde="abajo"] { transform: translate3d(0, 80px, 0) scale(0.96); }
-html.js [data-revelar="pendiente"][data-desde="izquierda"] { transform: translate3d(-80px, 0, 0) scale(0.96); }
-html.js [data-revelar="pendiente"][data-desde="derecha"] { transform: translate3d(80px, 0, 0) scale(0.96); }
-html.js [data-revelar="pendiente"][data-desde="escala"] { transform: scale(0.82); }
-
-html.js [data-revelar="visible"] {
+/* Una lista escalonada ya anima sus filas: el contenedor solo se queda. */
+html.js [data-revelar="pendiente"][data-desde="abajo"] > .lh-escalonado {
   opacity: 1;
   transform: none;
+  filter: none;
+}
+
+/* --------------------------- Imágenes -------------------------------- */
+
+html.js [data-revelar]:is([data-desde="izquierda"], [data-desde="derecha"], [data-desde="escala"]) > [data-mascara] {
+  clip-path: inset(-12% round var(--radius-lh-md));
+  transition:
+    clip-path 1400ms var(--ease-lh-entrada) var(--revelar-retardo, 0s),
+    opacity 600ms var(--ease-lh) var(--revelar-retardo, 0s);
+}
+html.js [data-revelar]:is([data-desde="izquierda"], [data-desde="derecha"], [data-desde="escala"]) > [data-mascara] > * {
+  transition: transform 1700ms var(--ease-lh-entrada) var(--revelar-retardo, 0s);
+}
+
+html.js [data-revelar="pendiente"]:is([data-desde="izquierda"], [data-desde="derecha"], [data-desde="escala"]) > [data-mascara] {
+  opacity: 0;
+}
+html.js [data-revelar="pendiente"]:is([data-desde="izquierda"], [data-desde="derecha"], [data-desde="escala"]) > [data-mascara] > * {
+  transform: scale(1.12);
+}
+html.js [data-revelar="pendiente"][data-desde="izquierda"] > [data-mascara] {
+  clip-path: inset(-12% 100% -12% -12% round var(--radius-lh-md));
+}
+html.js [data-revelar="pendiente"][data-desde="derecha"] > [data-mascara] {
+  clip-path: inset(-12% -12% -12% 100% round var(--radius-lh-md));
+}
+html.js [data-revelar="pendiente"][data-desde="escala"] > [data-mascara] {
+  clip-path: inset(14% 14% 14% 14% round var(--radius-lh-md));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.js [data-revelar] {
+  html.js [data-revelar],
+  html.js [data-revelar] > *,
+  html.js [data-revelar] > [data-mascara] > * {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
 }
@@ -394,4 +457,313 @@ html.js [data-revelar="visible"] {
   .lh-sub-panel:not([hidden]) {
     animation: none;
   }
+}
+
+/* ==================================================================== *
+ * Movimiento ambiental de la portada
+ *
+ * Todo es CSS (sin JS) para que corra fuera del hilo principal. Cada
+ * bloque se activa solo con `prefers-reduced-motion: no-preference`, de
+ * modo que con movimiento reducido no hace falta deshacer nada.
+ * ==================================================================== */
+
+/* ------------- Remates dentro de un bloque <Revelar> ---------------- */
+
+/* Palabra en rojo de los titulares: se «pinta» de izquierda a derecha
+   un instante después de que el titular entra. */
+html.js [data-revelar] .lh-rojo {
+  display: inline-block;
+  clip-path: inset(-25% -6% -25% -6%);
+  transition: clip-path 900ms var(--ease-lh-entrada) calc(var(--revelar-retardo, 0s) + 280ms);
+}
+html.js [data-revelar="pendiente"] .lh-rojo {
+  clip-path: inset(-25% 106% -25% -6%);
+}
+
+/* Filete rojo bajo un titular: se dibuja desde el centro. */
+/* `[data-desde]` sube la especificidad por encima de la entrada en
+   cascada del texto: el filete solo se dibuja, no se desenfoca. */
+html.js [data-revelar][data-desde] .lh-filete {
+  transition: transform 1000ms var(--ease-lh-entrada) calc(var(--revelar-retardo, 0s) + 420ms);
+}
+html.js [data-revelar="pendiente"][data-desde] > .lh-filete,
+html.js [data-revelar="pendiente"][data-desde] .lh-filete {
+  opacity: 1;
+  filter: none;
+  transform: scaleX(0);
+}
+
+/* Listas: cada fila entra 70 ms después de la anterior (índice en --i). */
+html.js [data-revelar] .lh-escalonado > * {
+  --retardo-fila: calc(var(--revelar-retardo, 0s) + 140ms + var(--i, 0) * 80ms);
+  transition:
+    opacity 800ms var(--ease-lh-entrada) var(--retardo-fila),
+    transform 1000ms var(--ease-lh-entrada) var(--retardo-fila),
+    filter 700ms var(--ease-lh-entrada) var(--retardo-fila);
+}
+html.js [data-revelar="pendiente"] .lh-escalonado > * {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-revelar] .lh-rojo,
+  html.js [data-revelar] .lh-filete,
+  html.js [data-revelar] .lh-escalonado > * {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------------- Parallax ligado al scroll -------------------------- *
+ * Scroll-driven animations nativas. Donde no hay soporte (Firefox hoy)
+ * la imagen simplemente queda quieta: nada se rompe.
+ * ------------------------------------------------------------------- */
+
+@keyframes lh-paralaje {
+  from { transform: translate3d(0, -7%, 0) scale(1.16); }
+  to   { transform: translate3d(0, 7%, 0) scale(1.16); }
+}
+
+@keyframes lh-paralaje-hero {
+  from { transform: none; }
+  to   { transform: translate3d(0, 28%, 0) scale(1.06); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* El marco define la línea de tiempo; la imagen hija la consume. Así la
+       medición no depende de la propia imagen que se está moviendo. */
+    .lh-paralaje-marco {
+      view-timeline: --lh-paralaje block;
+    }
+    .lh-paralaje {
+      animation: lh-paralaje linear both;
+      animation-timeline: --lh-paralaje;
+      will-change: transform;
+    }
+
+    /* Fondo del hero: se queda atrás mientras la página sube. */
+    .lh-paralaje-hero {
+      animation: lh-paralaje-hero linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+  }
+}
+
+/* ---------------- Indicador de scroll del hero ---------------------- */
+
+@keyframes lh-indicador {
+  0%   { transform: translate3d(0, -100%, 0); }
+  100% { transform: translate3d(0, 260%, 0); }
+}
+
+.lh-indicador {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 3.25rem;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-lh-marfil) 22%, transparent);
+}
+.lh-indicador::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 40%;
+  background: var(--color-lh-red);
+  transform: translate3d(0, -100%, 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lh-indicador::after {
+    animation: lh-indicador 2.2s var(--ease-lh-vaiven) 1.4s infinite;
+  }
+}
+
+/* ---------------- Chispas de brasa ---------------------------------- *
+ * Suben rápido y frenan al enfriarse (curva de salida), derivando un
+ * poco de lado. Posición, deriva y ritmo vienen de variables por chispa.
+ * ------------------------------------------------------------------- */
+
+@keyframes lh-chispa {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(1); }
+  12%  { opacity: 1; }
+  70%  { opacity: 0.7; }
+  100% { opacity: 0; transform: translate3d(var(--deriva, 0px), calc(var(--subida, 240px) * -1), 0) scale(0.4); }
+}
+
+.lh-chispa {
+  position: absolute;
+  bottom: 0;
+  border-radius: 9999px;
+  background: var(--color-lh-ambar-claro);
+  box-shadow: 0 0 6px 1px color-mix(in oklab, var(--color-lh-red-brasa) 80%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lh-chispa {
+    animation: lh-chispa var(--dur, 6s) var(--ease-lh) var(--retraso, 0s) infinite;
+  }
+}
+
+/* ==================================================================== *
+ * Intro de carga (components/motion/IntroLogo.tsx)
+ *
+ * Línea de tiempo (ms desde el primer pintado):
+ *    150 → 1050  los cuernos se dibujan (trazo rojo), a escala 1.3
+ *    850 → 1250  se rellenan del blanco del logotipo
+ *   1150 → 1850  la marca se asienta a escala 1 y el logotipo oficial
+ *                aparece debajo: los cuernos dibujados caen EXACTAMENTE
+ *                sobre los del PNG, así que el relevo no se nota
+ *    150 → 1550  barra de carga
+ *   2150 → 2900  el telón sube y el hero arranca su entrada
+ *
+ * El telón termina fuera de pantalla con `forwards`: aunque el script no
+ * llegue a quitar la clase, la capa no tapa nada.
+ * ==================================================================== */
+
+.lh-intro-capa { display: none; }
+
+html.lh-intro {
+  overflow: hidden;
+  /* Reserva el hueco de la barra de scroll: al terminar no salta el layout. */
+  scrollbar-gutter: stable;
+}
+
+html.lh-intro .lh-intro-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 58%, color-mix(in oklab, var(--color-lh-red-brasa) 14%, transparent), transparent 70%),
+    var(--color-lh-carbon);
+  animation: lh-intro-sale 750ms var(--ease-lh-vaiven) 2150ms forwards;
+  cursor: pointer;
+}
+
+/* Filo de brasa en el borde inferior: se lee el telón mientras sube. */
+html.lh-intro .lh-intro-capa::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-lh-red);
+  box-shadow: 0 0 24px 2px color-mix(in oklab, var(--color-lh-red-brasa) 70%, transparent);
+}
+
+.lh-intro-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.25rem;
+  animation: lh-intro-centro-sale 500ms var(--ease-lh) 2150ms forwards;
+}
+
+.lh-intro-marca {
+  position: relative;
+  width: min(72vw, 22rem);
+  /* Centro de los cuernos dentro del PNG: la escala se resuelve hacia ahí. */
+  transform-origin: 50% 32%;
+  transform: scale(1.3);
+  animation: lh-intro-marca-asienta 700ms var(--ease-lh-entrada) 1150ms forwards;
+}
+
+.lh-intro-cuernos path {
+  stroke: var(--color-lh-red);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* Blanco muestreado del propio PNG (252, 251, 252). */
+  fill: rgb(252 251 252);
+  fill-opacity: 0;
+  animation:
+    lh-intro-trazo 900ms var(--ease-lh-vaiven) 150ms forwards,
+    lh-intro-relleno 400ms var(--ease-lh) 850ms forwards;
+}
+/* Posición medida sobre public/brand/longhorn-logo.png (1717 × 864):
+   cuernos en x 364–1335, y desde 80. Ajustando el ancho del trazado
+   (x 14–1667 del viewBox) a ese tramo salen estos porcentajes. Si cambia
+   el PNG, hay que volver a medirlos. */
+.lh-intro-cuernos {
+  position: absolute;
+  z-index: 1;
+  left: 20.72%;
+  top: 7.04%;
+  width: 57.61%;
+  height: auto;
+  animation: lh-intro-cuernos-sale 200ms var(--ease-lh) 1800ms forwards;
+}
+
+.lh-intro-logo {
+  opacity: 0;
+  animation: lh-intro-logo-entra 500ms var(--ease-lh) 1250ms forwards;
+}
+
+.lh-intro-barra {
+  position: relative;
+  display: block;
+  width: 7rem;
+  height: 1px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-lh-marfil) 16%, transparent);
+  animation: lh-intro-barra-sale 300ms var(--ease-lh) 1600ms forwards;
+}
+.lh-intro-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-lh-red);
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: lh-intro-carga 1400ms linear 150ms forwards;
+}
+
+/* Saltar (clic / tecla): sale ya, con animaciones de nombre distinto para
+   que arranquen de cero en vez de reajustar las que están en curso. */
+html.lh-intro-saltar .lh-intro-capa {
+  animation: lh-intro-sale-rapido 550ms var(--ease-lh-vaiven) forwards;
+}
+html.lh-intro-saltar .lh-intro-centro {
+  animation: lh-intro-centro-sale-rapido 300ms var(--ease-lh) forwards;
+}
+
+/* El hero espera al telón. */
+html.lh-intro-pausa [data-entrada] {
+  animation-play-state: paused;
+}
+
+@keyframes lh-intro-trazo { to { stroke-dashoffset: 0; } }
+@keyframes lh-intro-relleno { to { fill-opacity: 1; stroke-opacity: 0; } }
+@keyframes lh-intro-marca-asienta { to { transform: none; } }
+@keyframes lh-intro-cuernos-sale { to { opacity: 0; } }
+@keyframes lh-intro-logo-entra { to { opacity: 1; } }
+@keyframes lh-intro-carga { to { transform: scaleX(1); } }
+@keyframes lh-intro-barra-sale { to { opacity: 0; } }
+@keyframes lh-intro-sale {
+  to { transform: translate3d(0, -100%, 0); visibility: hidden; }
+}
+@keyframes lh-intro-sale-rapido {
+  to { transform: translate3d(0, -100%, 0); visibility: hidden; }
+}
+@keyframes lh-intro-centro-sale {
+  to { opacity: 0; transform: translate3d(0, -48px, 0); }
+}
+@keyframes lh-intro-centro-sale-rapido {
+  to { opacity: 0; transform: translate3d(0, -48px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lh-intro .lh-intro-capa { display: none !important; }
+  html.lh-intro { overflow: auto; }
 }

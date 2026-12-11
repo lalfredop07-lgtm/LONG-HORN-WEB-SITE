@@ -27,13 +27,13 @@ export function SeccionBebidas() {
       <div className="contenedor-ancho relative">
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:gap-16">
           <Revelar desde="izquierda">
-            <figure className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-lh-md shadow-lh-lg">
+            <figure className="lh-paralaje-marco relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-lh-md shadow-lh-lg">
               <Image
                 src="/images/carta/pisco-sour-barra-v2.webp"
                 alt="Pisco sour servido en la barra de LongHorn"
                 fill
                 sizes="(max-width: 1024px) 88vw, 36vw"
-                className="object-cover"
+                className="lh-paralaje object-cover"
               />
             </figure>
           </Revelar>

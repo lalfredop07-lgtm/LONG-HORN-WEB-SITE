@@ -23,8 +23,9 @@ type Props = {
  * JavaScript no se ejecuta (fallo de red, navegador sin JS, rastreador
  * sin renderizado), el contenido se ve desde el primer pintado.
  *
- * Solo se animan `opacity` y `transform`, que el compositor resuelve sin
- * recalcular el layout.
+ * Textos (`abajo`): cada hijo entra en cascada con un desenfoque que se
+ * aclara. Imágenes (`izquierda`, `derecha`, `escala`): un recorte se abre
+ * mientras la foto se asienta desde un ligero zoom. Ver globals.css.
  */
 export function Revelar({
   children,
@@ -66,7 +67,17 @@ export function Revelar({
       className={className}
       style={retardo ? ({ "--revelar-retardo": `${retardo}s` } as React.CSSProperties) : undefined}
     >
-      {children}
+      {desde === "abajo" ? (
+        children
+      ) : (
+        // Las imágenes se revelan con un recorte. Va en esta capa interior y
+        // no en el elemento observado: Chrome descuenta el `clip-path` del
+        // propio objetivo al calcular la intersección, y un recorte que
+        // arranca cerrado (área 0) impediría que se detectara nunca.
+        <div data-mascara className="h-full">
+          {children}
+        </div>
+      )}
     </Como>
   );
 }

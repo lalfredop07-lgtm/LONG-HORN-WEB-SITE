@@ -71,13 +71,13 @@ export function SeccionExperiencias() {
           </div>
 
           <Revelar desde="derecha">
-            <figure className="relative aspect-[4/3] overflow-hidden rounded-lh-md shadow-lh-lg lg:aspect-[4/5]">
+            <figure className="lh-paralaje-marco relative aspect-[4/3] overflow-hidden rounded-lh-md shadow-lh-lg lg:aspect-[4/5]">
               <Image
                 src="/images/carta/parrillada-bistec-verduras-brasa.webp"
                 alt="Parrillada de bistec y verduras a la brasa, servida en braseros de mesa"
                 fill
                 sizes="(max-width: 1024px) 92vw, 44vw"
-                className="object-cover"
+                className="lh-paralaje object-cover"
               />
               <span
                 aria-hidden="true"

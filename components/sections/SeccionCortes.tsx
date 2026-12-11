@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
+import { Chispas } from "@/components/motion/Chispas";
 import { Revelar } from "@/components/motion/Revelar";
 import { Rojo } from "@/components/ui/Resaltado";
 import { formatearPrecio } from "@/lib/carta";
@@ -81,6 +82,7 @@ export function SeccionCortes() {
         aria-hidden="true"
         className="resplandor-brasa pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-40 motion-safe:animate-[latido-brasa_7s_ease-in-out_infinite]"
       />
+      <Chispas className="top-auto h-72 opacity-70" />
 
       <div className="contenedor-ancho relative">
         <Revelar className="max-w-2xl">
@@ -103,8 +105,8 @@ export function SeccionCortes() {
                   sizes="(max-width: 1024px) 92vw, 52vw"
                   priority={i === 0}
                   className={[
-                    "object-cover transition-opacity duration-[700ms] ease-lh",
-                    i === activo ? "opacity-100" : "opacity-0",
+                    "object-cover transition-[opacity,scale] duration-[900ms] ease-lh",
+                    i === activo ? "scale-100 opacity-100" : "scale-[1.06] opacity-0",
                   ].join(" ")}
                   aria-hidden={i !== activo}
                 />
@@ -113,7 +115,11 @@ export function SeccionCortes() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-lh-carbon/80 via-lh-carbon/10 to-transparent"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6">
+              {/* `key` reinicia la entrada del pie al cambiar de corte. */}
+              <figcaption
+                key={corte.id}
+                className="lh-sub-panel absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6"
+              >
                 <div>
                   <p className="eyebrow text-lh-ambar-claro">{corte.familia}</p>
                   <p className="mt-1.5 font-display text-display-sm leading-none text-lh-marfil">
@@ -129,11 +135,11 @@ export function SeccionCortes() {
 
           {/* Selector */}
           <Revelar retardo={0.1} className="flex flex-col">
-            <ul className="mt-6 divide-y divide-lh-madera-600/70 border-y border-lh-madera-600/70">
+            <ul className="lh-escalonado mt-6 divide-y divide-lh-madera-600/70 border-y border-lh-madera-600/70">
               {CORTES.map((c, i) => {
                 const seleccionado = i === activo;
                 return (
-                  <li key={c.id}>
+                  <li key={c.id} style={{ "--i": i } as CSSProperties}>
                     <button
                       type="button"
                       onClick={() => setActivo(i)}

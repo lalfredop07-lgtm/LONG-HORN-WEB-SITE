@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import { BotonEnlace, FlechaCta } from "@/components/ui/Boton";
+import { Chispas } from "@/components/motion/Chispas";
 import { Revelar } from "@/components/motion/Revelar";
 import { Rojo } from "@/components/ui/Resaltado";
 import { useConexionAptaParaVideo, useMovimientoReducido } from "@/lib/hooks/navegador";
@@ -47,10 +48,10 @@ export function CtaFinal() {
     <section
       ref={seccion}
       aria-labelledby="titulo-cta-final"
-      className="relative isolate flex min-h-[32rem] items-center overflow-hidden py-seccion"
+      className="lh-paralaje-marco relative isolate flex min-h-[32rem] items-center overflow-hidden py-seccion"
     >
       <div className="absolute inset-0 -z-10">
-        <Image src={POSTER} alt="" aria-hidden="true" fill sizes="100vw" className="object-cover" />
+        <Image src={POSTER} alt="" aria-hidden="true" fill sizes="100vw" className="lh-paralaje object-cover" />
         {cargarVideo ? (
           <video
             muted
@@ -61,7 +62,7 @@ export function CtaFinal() {
             aria-hidden="true"
             tabIndex={-1}
             onCanPlay={() => setListo(true)}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${listo ? "opacity-100" : "opacity-0"}`}
+            className={`lh-paralaje absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${listo ? "opacity-100" : "opacity-0"}`}
           >
             <source src="/videos/brasas-movil.mp4" type="video/mp4" media="(max-width: 640px)" />
             <source src="/videos/brasas.mp4" type="video/mp4" />
@@ -72,6 +73,7 @@ export function CtaFinal() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-lh-carbon via-transparent to-lh-carbon"
         />
+        <Chispas />
       </div>
 
       <div className="contenedor relative text-center">

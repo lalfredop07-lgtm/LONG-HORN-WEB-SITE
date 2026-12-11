@@ -96,8 +96,8 @@ export function HeroCinematico() {
       className="relative isolate flex min-h-[max(34rem,100svh)] flex-col justify-center overflow-hidden"
       aria-labelledby="titular-portada"
     >
-      {/* Capa visual */}
-      <div className="absolute inset-0 -z-10">
+      {/* Capa visual. `lh-paralaje-hero`: se queda atrás al hacer scroll. */}
+      <div className="lh-paralaje-hero absolute inset-0 -z-10">
         <Image
           src={POSTER}
           alt=""
@@ -203,6 +203,18 @@ export function HeroCinematico() {
               className="h-auto w-[88vw] max-w-md drop-shadow-[0_6px_28px_rgba(0,0,0,0.45)] sm:w-[26rem] sm:max-w-none lg:w-[34rem]"
             />
           </h1>
+        </div>
+      </div>
+
+      {/* Indicador de scroll: invita a bajar y se apaga junto al logotipo. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-7 flex flex-col items-center gap-3 sm:bottom-9"
+        style={{ opacity: 1 - Math.min(1, progreso * 2.5) }}
+      >
+        <div data-entrada="4" className="flex flex-col items-center gap-3">
+          <span className="eyebrow text-[0.66rem] text-lh-marfil/70">Descubre</span>
+          <span className="lh-indicador" />
         </div>
       </div>
     </section>

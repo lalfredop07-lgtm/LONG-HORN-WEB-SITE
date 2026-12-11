@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 import { BotonEnlace, FlechaCta } from "@/components/ui/Boton";
 import { Revelar } from "@/components/motion/Revelar";
@@ -19,7 +20,7 @@ export function SeccionCompartir() {
   return (
     <section
       aria-labelledby="titulo-compartir"
-      className="relative isolate overflow-hidden py-seccion"
+      className="lh-paralaje-marco relative isolate overflow-hidden py-seccion"
     >
       {/* Fotografía a sangre como fondo de sección */}
       <Image
@@ -28,7 +29,7 @@ export function SeccionCompartir() {
         aria-hidden="true"
         fill
         sizes="100vw"
-        className="-z-10 object-cover object-[70%_center]"
+        className="lh-paralaje -z-10 object-cover object-[70%_center]"
       />
       <div
         aria-hidden="true"
@@ -51,10 +52,11 @@ export function SeccionCompartir() {
           </Revelar>
 
           <Revelar retardo={0.1}>
-            <ul className="mt-10 space-y-px">
-              {PARA_COMPARTIR.map((plato) => (
+            <ul className="lh-escalonado mt-10 space-y-px">
+              {PARA_COMPARTIR.map((plato, i) => (
                 <li
                   key={plato.nombre}
+                  style={{ "--i": i } as CSSProperties}
                   className="flex items-baseline gap-4 border-b border-lh-madera-500/45 py-4 first:border-t"
                 >
                   <div className="min-w-0 flex-1">

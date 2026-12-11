@@ -37,7 +37,7 @@ export function SeccionCarta() {
           <h2 id="titulo-carta" className="text-display-lg font-normal text-lh-marfil">
             Nuestra <Rojo>Carta</Rojo>
           </h2>
-          <span aria-hidden="true" className="mx-auto mt-7 block h-px w-16 bg-lh-red" />
+          <span aria-hidden="true" className="lh-filete mx-auto mt-7 block h-px w-16 bg-lh-red" />
         </Revelar>
 
         <CategoriasCarta categorias={CATEGORIAS_PORTADA} />

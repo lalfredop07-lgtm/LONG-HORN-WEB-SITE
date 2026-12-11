@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { BotonEnlace, FlechaCta } from "@/components/ui/Boton";
+import { Contador } from "@/components/motion/Contador";
 import { Revelar } from "@/components/motion/Revelar";
 import { Rojo } from "@/components/ui/Resaltado";
 import { MARCA } from "@/data/marca";
@@ -15,7 +16,7 @@ export function SeccionHistoria() {
   return (
     <section
       aria-labelledby="titulo-historia"
-      className="relative isolate overflow-hidden bg-lh-madera-800 py-seccion"
+      className="lh-paralaje-marco relative isolate overflow-hidden bg-lh-madera-800 py-seccion"
     >
       {/*
         Fondo de ambiente, igual de sutil que el de /locales: la imagen ya
@@ -33,7 +34,7 @@ export function SeccionHistoria() {
         aria-hidden="true"
         fill
         sizes="100vw"
-        className="-z-10 object-cover object-center opacity-45"
+        className="lh-paralaje -z-10 object-cover object-center opacity-45"
       />
       <div
         aria-hidden="true"
@@ -44,13 +45,13 @@ export function SeccionHistoria() {
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Imagen — primero en móvil, segunda en escritorio */}
           <Revelar desde="escala" className="order-1 lg:order-2">
-            <figure className="relative aspect-[4/5] overflow-hidden rounded-lh-md sm:aspect-[3/2] lg:aspect-[4/5]">
+            <figure className="lh-paralaje-marco relative aspect-[4/5] overflow-hidden rounded-lh-md sm:aspect-[3/2] lg:aspect-[4/5]">
               <Image
                 src="/images/carta/cortes-a-la-parrilla.webp"
                 alt="Bandeja de cortes LongHorn recién salidos de la parrilla"
                 fill
                 sizes="(max-width: 1024px) 92vw, 44vw"
-                className="object-cover"
+                className="lh-paralaje object-cover"
               />
               <span
                 aria-hidden="true"
@@ -59,7 +60,7 @@ export function SeccionHistoria() {
               {/* Dato de marca, anclado sobre la imagen */}
               <figcaption className="absolute bottom-0 left-0 p-6">
                 <span className="block font-display text-display-sm leading-none text-lh-marfil">
-                  {new Date().getFullYear() - MARCA.anioFundacion}
+                  <Contador valor={new Date().getFullYear() - MARCA.anioFundacion} />
                 </span>
                 <span className="eyebrow mt-2 block text-lh-ambar-claro">
                   años de parrilla

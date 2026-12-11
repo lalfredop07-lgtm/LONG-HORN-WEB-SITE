@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { IntroLogo } from "@/components/motion/IntroLogo";
 import { HeroCinematico } from "@/components/sections/HeroCinematico";
 import { SeccionCarta } from "@/components/sections/SeccionCarta";
 import { SeccionHistoria } from "@/components/sections/SeccionHistoria";
@@ -23,6 +24,7 @@ export const metadata: Metadata = construirMetadata({
 export default function Inicio() {
   return (
     <>
+      <IntroLogo />
       <HeroCinematico />
       <SeccionCarta />
       <SeccionHistoria />

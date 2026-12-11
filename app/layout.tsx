@@ -6,6 +6,7 @@ import "@/styles/globals.css";
 import { Analitica } from "@/components/analytics/Analitica";
 import { AvisoCookies } from "@/components/ui/AvisoCookies";
 import { RegistroEventos } from "@/components/analytics/RegistroEventos";
+import { ScrollSuave } from "@/components/motion/ScrollSuave";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MARCA } from "@/data/marca";
@@ -106,6 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AvisoCookies />
         <Analitica />
         <RegistroEventos />
+        <ScrollSuave />
 
         <script
           type="application/ld+json"
